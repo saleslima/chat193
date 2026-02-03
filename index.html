@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chat Profissional</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="root">
+    <!-- Conteúdo de fundo apenas para mostrar sobreposição -->
+    <div class="background-content">
+      <div class="background-panel">
+        <p class="bg-title">Área de Trabalho</p>
+        <p class="bg-subtitle">O chat aparecerá automaticamente em primeiro plano ao receber mensagens.</p>
+      </div>
+    </div>
+
+    <!-- Overlay do chat que fica em primeiro plano -->
+    <div id="chat-overlay" class="chat-overlay hidden">
+      <div class="chat-window">
+        <header class="chat-header">
+          <div class="chat-title-group">
+            <span class="chat-title">Atendimento</span>
+            <span class="chat-user-label" id="chatUserLabel"></span>
+          </div>
+          <div class="header-actions">
+            <button id="auditBtn" class="icon-btn hidden" aria-label="Auditoria" title="Auditoria">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </button>
+            <button id="logoutBtn" class="icon-btn hidden" aria-label="Sair" title="Sair">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+            </button>
+            <button id="clearChatBtn" class="icon-btn hidden" aria-label="Limpar Conversa" title="Limpar Conversa">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+              </svg>
+            </button>
+            <button id="chatMinimizeBtn" class="icon-btn" aria-label="Minimizar chat" title="Minimizar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                 <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+            <button id="chatCloseBtn" class="icon-btn" aria-label="Fechar" title="Fechar/Sair">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="userSetup" class="user-setup">
+          <div class="setup-section">
+            <label class="field-label" for="userRole">Perfil</label>
+            <select id="userRole" class="select-input setup-select">
+              <option value="" disabled selected>Selecione seu perfil</option>
+              <option value="atendente">Atendente</option>
+              <option value="atendente_cobom">Atendente COBOM</option>
+              <option value="supervisao_civil">Supervisão Civil</option>
+              <option value="supervisao_militar">Supervisão Militar</option>
+              <option value="supervisao_cobom">Supervisão COBOM</option>
+            </select>
+            <p class="field-hint">Selecione seu perfil de atuação.</p>
+          </div>
+
+          <div class="setup-section hidden" id="paSection">
+            <label class="field-label" for="userPA">P.A</label>
+            <select id="userPA" class="select-input setup-select">
+              <option value="" disabled selected>Selecione o P.A</option>
+            </select>
+            <p class="field-hint">Selecione seu número de P.A.</p>
+          </div>
+
+          <div id="detailsSection" class="details-section hidden">
+            <div class="setup-section">
+              <label class="field-label" for="userName">Nome</label>
+              <input
+                id="userName"
+                type="text"
+                class="text-input"
+                placeholder="Digite seu nome"
+                autocomplete="name"
+              />
+            </div>
+
+            <div class="setup-section supervisor-password hidden" id="supervisorPasswordSection">
+              <label class="field-label" for="supervisorPassword">Senha de supervisão</label>
+              <input
+                id="supervisorPassword"
+                type="password"
+                class="text-input"
+                placeholder="Digite a senha"
+                autocomplete="off"
+              />
+              <p class="field-hint" id="passwordHint"></p>
+            </div>
+
+            <button id="startChatBtn" class="primary-btn">Entrar no chat</button>
+          </div>
+        </div>
+
+        <div id="chatContent" class="chat-content hidden">
+          <div id="supervisorControls" class="supervisor-controls hidden">
+            <div id="queueSection" class="queue-section">
+              <div class="queue-header">
+                <span class="queue-label">Mensagens / Atendimentos</span>
+                <button id="resetFilterBtn" class="reset-btn hidden" title="Voltar para visão geral">Voltar / Novo</button>
+              </div>
+              <div id="conversationQueue" class="conversation-queue"></div>
+            </div>
+            <div class="control-row">
+              <label class="field-label" for="targetSelect">Enviar para</label>
+              <select id="targetSelect" class="select-input"></select>
+            </div>
+            <div class="sound-alert-controls">
+              <label class="checkbox-label">
+                <input type="checkbox" id="soundAlertToggle" />
+                <span>Alerta Sonoro</span>
+              </label>
+              <div id="soundAlertSettings" class="sound-settings hidden">
+                <label class="field-label" for="soundAlertDelay">Tempo de espera (segundos)</label>
+                <select id="soundAlertDelay" class="select-input">
+                  <option value="5">5 segundos</option>
+                  <option value="10">10 segundos</option>
+                  <option value="15">15 segundos</option>
+                  <option value="20">20 segundos</option>
+                  <option value="25">25 segundos</option>
+                  <option value="30">30 segundos</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div id="atendenteControls" class="supervisor-controls hidden">
+            <label class="field-label" for="supervisorTypeSelect">Tipo de Supervisão</label>
+            <select id="supervisorTypeSelect" class="select-input">
+              <option value="supervisao_civil">Superv Civil</option>
+              <option value="supervisao_militar">Superv Militar</option>
+              <option value="supervisao_cobom">Superv COBOM</option>
+            </select>
+          </div>
+          <div id="messagesContainer" class="messages-container"></div>
+
+          <form id="messageForm" class="message-form">
+            <label class="image-input-label">
+              <input id="imageInput" type="file" accept="image/*" class="image-input" />
+              📷
+            </label>
+            <input
+              id="messageInput"
+              type="text"
+              class="message-input"
+              placeholder="Digite uma mensagem"
+              autocomplete="off"
+            />
+            <button type="submit" class="send-btn">Enviar</button>
+          </form>
+        </div>
+        
+        <footer class="chat-footer">
+          <div class="footer-text-wrapper">
+            <span class="footer-text">DESENVOLVIDO SETOR DE TECNOLOGIA - COPOM SP</span>
+            <span class="footer-text">DESENVOLVIDO SETOR DE TECNOLOGIA - COPOM SP</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Botão flutuante para reabrir o chat quando minimizado -->
+    <button id="floatingChatBtn" class="floating-chat-btn hidden" aria-label="Abrir chat">
+      Chat
+    </button>
+
+    <!-- Modal de Broadcast -->
+    <div id="broadcastModal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <h3 class="modal-title">📣 Enviar Comunicado Geral</h3>
+        <p class="modal-subtitle">Esta mensagem será enviada para o grupo selecionado.</p>
+        <textarea id="broadcastMessageInput" class="broadcast-textarea" placeholder="Digite o comunicado aqui..."></textarea>
+        <div class="modal-actions">
+          <button id="cancelBroadcastBtn" class="secondary-btn">Cancelar</button>
+          <button id="confirmBroadcastBtn" class="primary-btn">Enviar Mensagem</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Auditoria -->
+    <div id="auditModal" class="modal-overlay hidden">
+      <div class="modal-content audit-modal">
+        <h3 class="modal-title">🔍 Auditoria de Conversas</h3>
+        
+        <div class="setup-section">
+          <label class="field-label" for="auditPassword">Senha de Auditoria</label>
+          <input id="auditPassword" type="password" class="text-input" placeholder="Digite a senha" />
+          <p class="field-hint">Senha: stqall</p>
+        </div>
+
+        <div id="auditFilters" class="audit-filters hidden">
+          <div class="setup-section">
+            <label class="field-label" for="auditStartDate">Data/Hora Início</label>
+            <input id="auditStartDate" type="datetime-local" class="text-input" />
+          </div>
+          
+          <div class="setup-section">
+            <label class="field-label" for="auditEndDate">Data/Hora Fim</label>
+            <input id="auditEndDate" type="datetime-local" class="text-input" />
+          </div>
+
+          <div class="setup-section">
+            <label class="field-label" for="auditSupervisorType">Tipo de Supervisão</label>
+            <select id="auditSupervisorType" class="select-input">
+              <option value="">Todos</option>
+              <option value="supervisao_civil">Supervisão Civil</option>
+              <option value="supervisao_militar">Supervisão Militar</option>
+              <option value="supervisao_cobom">Supervisão COBOM</option>
+            </select>
+          </div>
+
+          <div class="setup-section">
+            <label class="field-label" for="auditPA">P.A (Opcional)</label>
+            <input id="auditPA" type="text" class="text-input" placeholder="Digite o P.A para filtrar" />
+          </div>
+
+          <div style="display: flex; gap: 12px;">
+            <button id="generateAuditBtn" class="primary-btn">Exibir Relatório</button>
+            <button id="generatePdfBtn" class="secondary-btn" style="display:none;">Gerar PDF</button>
+          </div>
+        </div>
+
+        <div id="auditResults" class="audit-results hidden">
+          <div class="audit-header">
+            <h4>Resultados da Auditoria</h4>
+            <button id="closeAuditResultsBtn" class="secondary-btn">Fechar</button>
+          </div>
+          <div id="auditResultsContent" class="audit-results-content"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="cancelAuditBtn" class="secondary-btn">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
