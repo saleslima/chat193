@@ -294,26 +294,144 @@ if (UI.elements.generateAuditBtn) {
     // Sort by timestamp
     filteredMessages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
     
-    // Display results
-    UI.elements.auditResultsContent.innerHTML = '';
+    // Generate HTML report
+    let reportHTML = `
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório de Auditoria</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f9fafb;
+      padding: 40px 20px;
+      color: #111827;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      padding: 40px;
+    }
+    .header {
+      border-bottom: 3px solid #10b981;
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #10b981;
+      margin-bottom: 12px;
+    }
+    .info {
+      font-size: 14px;
+      color: #6b7280;
+      line-height: 1.8;
+    }
+    .info strong { color: #374151; }
+    .conversation-group {
+      margin-bottom: 32px;
+      padding: 20px;
+      background: #ecfdf5;
+      border-radius: 12px;
+      border: 2px solid #10b981;
+    }
+    .conversation-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #059669;
+      margin-bottom: 16px;
+    }
+    .message {
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border-left: 4px solid #10b981;
+    }
+    .message-header {
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+    .message-body {
+      font-size: 14px;
+      color: #111827;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    .message-meta {
+      font-size: 11px;
+      color: #6b7280;
+    }
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      color: #9ca3af;
+      font-size: 16px;
+    }
+    .print-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      padding: 14px 24px;
+      background: #059669;
+      color: white;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(5,150,105,0.3);
+      transition: all 0.2s;
+    }
+    .print-btn:hover {
+      background: #047857;
+      transform: translateY(-2px);
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .container { box-shadow: none; padding: 20px; }
+      .print-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📋 Relatório de Auditoria</h1>
+      <div class="info">
+        <p><strong>Período:</strong> ${new Date(startDate).toLocaleDateString('pt-BR')} - ${new Date(endDate).toLocaleDateString('pt-BR')}</p>
+        ${supervisorType ? `<p><strong>Tipo de Supervisão:</strong> ${UI.elements.auditSupervisorType.options[UI.elements.auditSupervisorType.selectedIndex].text}</p>` : ''}
+        ${paFilter ? `<p><strong>P.A:</strong> ${paFilter}</p>` : ''}
+        <p><strong>Total de mensagens:</strong> ${filteredMessages.length}</p>
+        <p><strong>Gerado em:</strong> ${new Date().toLocaleString('pt-BR')}</p>
+      </div>
+    </div>
+`;
     
     if (filteredMessages.length === 0) {
-      UI.elements.auditResultsContent.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">Nenhuma mensagem encontrada para os critérios selecionados.</p>';
+      reportHTML += '<div class="no-results">Nenhuma mensagem encontrada para os critérios selecionados.</div>';
     } else {
       if (!paFilter && supervisorType) {
         // Group by PA conversation when no specific PA filter
         const conversationsByPA = {};
         
         filteredMessages.forEach(msg => {
-          // Determine the PA (not the supervisor)
           let paKey = null;
           if (msg.fromRole === supervisorType) {
-            // Supervisor sent message, PA is target
             if (msg.target && msg.target !== 'all' && msg.target !== 'broadcast_atendentes') {
               paKey = msg.target;
             }
           } else if (msg.supervisorType === supervisorType) {
-            // PA sent message to this supervisor type
             paKey = msg.from;
           }
           
@@ -325,87 +443,54 @@ if (UI.elements.generateAuditBtn) {
           }
         });
         
-        // Display grouped conversations
         Object.keys(conversationsByPA).sort().forEach(pa => {
-          const conversationDiv = document.createElement('div');
-          conversationDiv.style.marginBottom = '24px';
-          conversationDiv.style.padding = '16px';
-          conversationDiv.style.background = 'var(--gray-50)';
-          conversationDiv.style.borderRadius = '12px';
-          conversationDiv.style.border = '2px solid var(--primary)';
-          
-          const conversationHeader = document.createElement('div');
-          conversationHeader.style.fontWeight = '700';
-          conversationHeader.style.fontSize = '14px';
-          conversationHeader.style.marginBottom = '12px';
-          conversationHeader.style.color = 'var(--primary-dark)';
-          conversationHeader.textContent = `Conversa com P.A ${pa}`;
-          conversationDiv.appendChild(conversationHeader);
+          reportHTML += `<div class="conversation-group">
+            <div class="conversation-title">Conversa com P.A ${pa}</div>`;
           
           conversationsByPA[pa].forEach(msg => {
-            const msgDiv = document.createElement('div');
-            msgDiv.className = 'audit-message';
-            msgDiv.style.marginBottom = '8px';
-            
             const date = new Date(msg.timestamp);
             const dateStr = `${date.toLocaleDateString('pt-BR')} ${date.toLocaleTimeString('pt-BR')}`;
-            
             const isSupervisorMsg = msg.fromRole === supervisorType;
             
-            const header = document.createElement('div');
-            header.className = 'audit-message-header';
-            header.textContent = `${dateStr} - ${isSupervisorMsg ? 'SUPERVISOR' : 'ATENDENTE'} (${msg.fromName || 'Usuário'})`;
-            
-            const body = document.createElement('div');
-            body.className = 'audit-message-body';
-            body.textContent = msg.text || '[Imagem]';
-            
-            msgDiv.appendChild(header);
-            msgDiv.appendChild(body);
-            
-            conversationDiv.appendChild(msgDiv);
+            reportHTML += `<div class="message">
+              <div class="message-header">${dateStr} - ${isSupervisorMsg ? 'SUPERVISOR' : 'ATENDENTE'} (${msg.fromName || 'Usuário'})</div>
+              <div class="message-body">${msg.text || '[Imagem]'}</div>
+            </div>`;
           });
           
-          UI.elements.auditResultsContent.appendChild(conversationDiv);
+          reportHTML += '</div>';
         });
       } else {
         // Display individual messages
         filteredMessages.forEach(msg => {
-          const msgDiv = document.createElement('div');
-          msgDiv.className = 'audit-message';
-          
-          const header = document.createElement('div');
-          header.className = 'audit-message-header';
-          header.textContent = `${msg.fromName || 'Usuário'} (P.A ${msg.from}) → ${msg.target === 'all' ? 'TODOS' : msg.targetName ? `${msg.targetName} (P.A ${msg.target})` : `P.A ${msg.target}`}`;
-          
-          const body = document.createElement('div');
-          body.className = 'audit-message-body';
-          body.textContent = msg.text || '[Imagem]';
-          
-          const meta = document.createElement('div');
-          meta.className = 'audit-message-meta';
           const date = new Date(msg.timestamp);
-          meta.textContent = `${date.toLocaleDateString('pt-BR')} ${date.toLocaleTimeString('pt-BR')}`;
+          const dateStr = `${date.toLocaleDateString('pt-BR')} ${date.toLocaleTimeString('pt-BR')}`;
+          const targetText = msg.target === 'all' ? 'TODOS' : 
+                           msg.target === 'broadcast_atendentes' ? 'TODOS ATENDENTES' :
+                           msg.targetName ? `${msg.targetName} (P.A ${msg.target})` : `P.A ${msg.target}`;
           
-          if (msg.readBy && msg.readBy.length > 0) {
-            meta.textContent += ` • Lida por: ${msg.readBy.join(', ')}`;
-          }
-          
-          msgDiv.appendChild(header);
-          msgDiv.appendChild(body);
-          msgDiv.appendChild(meta);
-          
-          UI.elements.auditResultsContent.appendChild(msgDiv);
+          reportHTML += `<div class="message">
+            <div class="message-header">${msg.fromName || 'Usuário'} (P.A ${msg.from}) → ${targetText}</div>
+            <div class="message-body">${msg.text || '[Imagem]'}</div>
+            <div class="message-meta">${dateStr}${msg.readBy && msg.readBy.length > 0 ? ` • Lida por: ${msg.readBy.join(', ')}` : ''}</div>
+          </div>`;
         });
       }
     }
     
-    UI.elements.auditResults.classList.remove('hidden');
+    reportHTML += `
+  </div>
+  <button class="print-btn" onclick="window.print()">🖨️ Imprimir Relatório</button>
+</body>
+</html>`;
     
-    // Show PDF button if there are results
-    const pdfBtn = document.getElementById('generatePdfBtn');
-    if (pdfBtn) {
-      pdfBtn.style.display = filteredMessages.length > 0 ? 'block' : 'none';
+    // Open in new tab
+    const newWindow = window.open('', '_blank');
+    if (newWindow) {
+      newWindow.document.write(reportHTML);
+      newWindow.document.close();
+    } else {
+      alert('Por favor, permita pop-ups para visualizar o relatório.');
     }
   });
 }
