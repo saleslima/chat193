@@ -44,7 +44,25 @@ export function displayRelevantMessages() {
 }
 
 let soundAlertTimeout = null;
-const alertAudio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZizcIGWi77eeeTRAMUKfj8LZjHAY4ktfyy3kqBSR3x/DdkUAKFF606+uoVRQKRp/g8r5sIQUrgs/y2Yk3CBlou+3nnk0QDFC34/C2YxwGOJLX8st5KgUkeMjw3ZBBChRetenrqFYUCkaezPK+bCEFLIHO8tmJNwgZaLvt555NEAxQp+PwtmMcBjiS1/LLeSoFJHfI8N2RQAoUXrTp66hWFApGns/yvmwhBSyBzvLZiTcIGWi77eeeTRAMUKfj8LZjHAY4ktfyy3kqBSR3x/DdkUEKFF606+uoVhQKRp7P8r5sIQUrgs/y2Yk3CBlou+3nnk0QDFC34/C2YxwGOJLX8st5KgUkd8fw3ZFBChRetenrqFYUCkaez/K+bCEFLIHO8tmJNwgZaLvt555NEAxQp+PwtmMcBjiS1/LLeSoFJHfH8N2RQQoUXrTp66hWFApGns/yvmwhBSyBzvLZiTcIGWi77eeeTRAMUKfj8LZjHAY4ktfyy3kqBSR3x/DdkUEKFF606+uoVhQKRp7P8r5sIQUrgs/y2Yk3CBlou+3nnk0QDFC34/C2YxwGOJLX8st5KgUkd8fw3ZFBChRetenrqFYUCkaez/K+bCEFLIHO8tmJNwgZaLvt555NEAxQp+PwtmMcBjiS1/LLeSoFJHfH8N2RQQoUXrTp66hWFApGns/yvmwhBSyBzvLZiTcIGWi77eeeTRAMUKfj8LZjHAY4ktfyy3kqBSR3x/DdkUEKFF606+uoVhQKRp7P8r5sIQUrgs/y2Yk3CBlou+3nnk0QDFC34/C2YxwGOJLX8st5KgUkd8fw3ZFBChRetenrqFYUCkaez/K+bCEFLIHO8tmJNwgZaLvt555NEAxQp+PwtmMcBjiS1/LLeSoFJHfH8N2RQQoUXrTp66hWFApGns/yvmwhBSyBzvLZiTcIGWi77eeeTRAMUKfj8LZjHAY4ktfyy3kqBSR3x/DdkUEKFF606+uoVhQKRp7P8r5sIQUrgs/y2Yk3CBlou+3nnk0QDFC34/C2YxwGOJLX8st5KgUkd8fw3ZFBChRetenrqFYUCkaez/K+bCEFLIHO8tmJNwgZaLvt555NEAxQp+PwtmMcBjiS1/LLeSoFJHfH8N2RQQoUXrTp66hWFApGns/yvmwhBSyBzvLZiTcIGWi77eeeTRAMUKfj8LZjHAY4ktfyy3kqBSR3x/DdkUEKFF606+uoVhQKRp7P8r5sIQUrgs/y');
+
+// Create a Web Audio API beep sound
+function createBeepSound() {
+  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  
+  oscillator.frequency.value = 800; // Frequency in Hz
+  oscillator.type = 'sine';
+  
+  gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+  
+  oscillator.start(audioContext.currentTime);
+  oscillator.stop(audioContext.currentTime + 0.5);
+}
 
 export function setupFirebaseListener() {
   if (state.messagesUnsubscribe) state.messagesUnsubscribe();
@@ -145,7 +163,11 @@ export function setupFirebaseListener() {
              if (soundAlertTimeout) clearTimeout(soundAlertTimeout);
              
              soundAlertTimeout = setTimeout(() => {
-               alertAudio.play().catch(err => console.log('Audio play failed:', err));
+               try {
+                 createBeepSound();
+               } catch (err) {
+                 console.log('Audio play failed:', err);
+               }
              }, state.soundAlertDelay * 1000);
            }
        }
