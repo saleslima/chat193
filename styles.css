@@ -837,8 +837,12 @@ body {
 
 .read-receipt {
   font-size: 9px;
-  opacity: 0.7;
+  opacity: 0.8;
   margin-top: 2px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .audit-modal {

@@ -45,23 +45,13 @@ export function displayRelevantMessages() {
 
 let soundAlertTimeout = null;
 
-// Create a Web Audio API beep sound
-function createBeepSound() {
-  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-  const oscillator = audioContext.createOscillator();
-  const gainNode = audioContext.createGain();
-  
-  oscillator.connect(gainNode);
-  gainNode.connect(audioContext.destination);
-  
-  oscillator.frequency.value = 800; // Frequency in Hz
-  oscillator.type = 'sine';
-  
-  gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-  
-  oscillator.start(audioContext.currentTime);
-  oscillator.stop(audioContext.currentTime + 0.5);
+// Play alert sound from audio file
+function playAlertSound() {
+  const audio = new Audio('alerta.m4a');
+  audio.volume = 0.5;
+  audio.play().catch(err => {
+    console.log('Audio play failed:', err);
+  });
 }
 
 export function setupFirebaseListener() {
@@ -163,11 +153,7 @@ export function setupFirebaseListener() {
              if (soundAlertTimeout) clearTimeout(soundAlertTimeout);
              
              soundAlertTimeout = setTimeout(() => {
-               try {
-                 createBeepSound();
-               } catch (err) {
-                 console.log('Audio play failed:', err);
-               }
+               playAlertSound();
              }, state.soundAlertDelay * 1000);
            }
        }

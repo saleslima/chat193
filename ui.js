@@ -107,23 +107,19 @@ export function displayMessage(message, isBlinking = false) {
   messageBubble.appendChild(senderInfo);
 
   if (message.text) {
-    const isExpanded = state.expandedMessages.has(message.id);
     const textDiv = document.createElement("div");
+    textDiv.className = "message-text-full";
+    textDiv.textContent = message.text;
     
-    if (!isExpanded && message.text.length > 5) {
-      textDiv.className = "message-text-truncated";
-      textDiv.textContent = message.text.substring(0, 5) + "...";
-      textDiv.title = "Clique para ler mensagem completa";
-      
-      textDiv.addEventListener('click', (e) => {
+    // If message is not sent by me and not yet read, clicking it marks as read
+    if (!isSent && (!message.readBy || !message.readBy.includes(state.currentUser.pa))) {
+      textDiv.style.cursor = 'pointer';
+      textDiv.title = "Clique para confirmar leitura";
+      textDiv.addEventListener('click', async (e) => {
         e.stopPropagation();
-        state.expandedMessages.add(message.id);
-        markMessageAsRead(message);
+        await markMessageAsRead(message);
         import('./chat.js').then(module => module.displayRelevantMessages());
       });
-    } else {
-      textDiv.className = "message-text-full";
-      textDiv.textContent = message.text;
     }
     
     messageBubble.appendChild(textDiv);
@@ -133,8 +129,11 @@ export function displayMessage(message, isBlinking = false) {
     const img = document.createElement("img");
     img.src = message.image;
     img.className = "message-image";
-    img.addEventListener('click', () => {
-      markMessageAsRead(message);
+    img.title = "Clique para confirmar leitura";
+    img.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await markMessageAsRead(message);
+      import('./chat.js').then(module => module.displayRelevantMessages());
     });
     messageBubble.appendChild(img);
   }
@@ -147,11 +146,16 @@ export function displayMessage(message, isBlinking = false) {
   });
   meta.textContent = time;
   
-  // Show read receipt for sent messages
-  if (isSent && message.readBy && message.readBy.length > 0) {
+  // Show read receipt for all messages that have been read
+  if (message.readBy && message.readBy.length > 0) {
     const readReceipt = document.createElement("div");
     readReceipt.className = "read-receipt";
-    readReceipt.textContent = "✓✓ Lida";
+    
+    // Show who read the message
+    const readers = message.readBy.map(pa => `P.A ${pa}`).join(', ');
+    readReceipt.textContent = `✓✓ Lida por: ${readers}`;
+    readReceipt.title = readers;
+    
     meta.appendChild(readReceipt);
   }
   
